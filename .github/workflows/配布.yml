@@ -38,8 +38,12 @@ jobs:
         with:
           go-version: stable
       - name: clang を入れる(Linux)
+        # 22.04 の clang 14 は opaque pointer の IR を読めないので、apt.llvm.org の clang 18 を入れて CC で選ぶ
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y clang
+        run: |
+          wget -q https://apt.llvm.org/llvm.sh
+          sudo bash llvm.sh 18
+          echo "CC=clang-18" >> "$GITHUB_ENV"
       - name: kumu を入れる
         run: go install github.com/suru-lang/suru/cmd/kumu@v0.13.0
       - name: 作る
