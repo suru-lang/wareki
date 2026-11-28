@@ -4,7 +4,7 @@
 
 A `date`-like command, written in the Japanese programming language [Suru](https://github.com/suru-lang/suru), that answers in the Japanese calendar (wareki). It is also a library, `「和暦」`, that other Suru programs can read.
 
-It is being built in stages (plan: [#1](https://github.com/suru-lang/wareki/issues/1)). This version answers the era date for every era from 大化 (645) to 令和, including both courts of the Northern and Southern Courts period, the day of the week, the sexagenary cycle (jikkan jūnishi) of the year and of the day, and the old lunisolar calendar (kyūreki) and rokuyō, for dates from 445 to 2200. From Meiji 6 (1873-01-01, when Japan moved to the Gregorian calendar) the month and day are Gregorian; before that they are the old calendar's, as they were written then. Western dates before 1582-10-15 are Julian, as in Japanese history books (`-g` for the proleptic Gregorian). Reading a Japanese date (`-d 明治5年12月3日`) comes in the next stage.
+It is being built in stages (plan: [#1](https://github.com/suru-lang/wareki/issues/1)). This version answers, and reads, the era date for every era from 大化 (645) to 令和, including both courts of the Northern and Southern Courts period, the day of the week, the sexagenary cycle (jikkan jūnishi) of the year and of the day, and the old lunisolar calendar (kyūreki) and rokuyō, for dates from 445 to 2200. From Meiji 6 (1873-01-01, when Japan moved to the Gregorian calendar) the month and day are Gregorian; before that they are the old calendar's, as they were written then. Western dates before 1582-10-15 are Julian, as in Japanese history books (`-g` for the proleptic Gregorian).
 
 ## Building
 
@@ -24,13 +24,15 @@ wareki -k                           # 旧暦2026年10月20日 大安
 wareki -d 1989-01-08                # any date (and time: -d "2026-11-28 10:00", or seconds: -d @0)
 wareki -d 1600-10-21                # 慶長5年9月15日 土曜日 0時0分0秒 JST
 wareki -d 1333-01-01                # 元弘2年12月14日 金曜日 0時0分0秒 JST(北朝 正慶元年)
+wareki -d 明治5年12月3日 +%F         # 1873-01-01 (a Japanese date the other way)
+wareki -d 旧暦2033年閏11月1日 +%F    # 2033-12-22 (an old-calendar date)
 wareki --元号 明治                   # 明治159年11月28日 … (if Meiji had continued)
 wareki '+%EY%-m月%-d日 %{干支}'      # a format, like date +FORMAT
 ```
 
 | Option | Meaning |
 |---|---|
-| `-d`, `--date`, `--日付` date | That date and time (`2026-11-28`, `2026/11/28`, `"2026-11-28 10:00"`, `@seconds`) |
+| `-d`, `--date`, `--日付` date | That date and time (`2026-11-28`, `2026/11/28`, `"2026-11-28 10:00"`, `@seconds`, `明治5年12月3日`, `"令和8年11月28日 10:00"`, `旧暦2033年閏11月1日`) |
 | `-a`, `--all`, `--すべて` | Also print the Western date, the sexagenary cycle of the year and of the day, the old-calendar date and rokuyō |
 | `-k`, `--kyureki`, `--旧暦` | Print the old-calendar date and rokuyō |
 | `-e`, `--era`, `--元号` name | Count the year in that era, as if it had continued (`--元号 明治`) |
@@ -40,6 +42,8 @@ wareki '+%EY%-m月%-d日 %{干支}'      # a format, like date +FORMAT
 | `-V`, `--version`, `--版` | Print the version |
 
 The format takes the codes of `date` (`%Y %m %d %H %M %S %y %e %j %F %T %a %A %u %w %s %Z %z %n %t %%`, and `%-d` for no zero padding), glibc's era codes `%EC` (era), `%Ey` (year in the era) and `%EY` (like `令和元年`), `%Em` and `%Ed` (the month, like `閏4` for a leap month, and the day of the Japanese date), `%{北朝}` (the Northern Court's year, like `正慶元年`, when it differs), and `%{元号読み}`, `%{干支}`, `%{干支読み}`, `%{日干支}` and `%{日干支読み}`, and for the old calendar `%{旧暦}` (like `閏11月1日`), `%{旧暦年}`, `%{旧暦月}` (`閏11` for a leap month), `%{旧暦日}` and `%{六曜}` (empty outside the table).
+
+A Japanese date given to `-d` is read in the calendar of its time: from Meiji 6 as Gregorian, before that as the old calendar (`閏` for a leap month). An era may be followed by `元年`, and digits may be full-width. A day before the era began (`令和元年4月30日`) is an error; `--元号` counts past an era's end instead.
 
 A day with no era (654–686, 686–701, and before 645) is written with the old-calendar year, and the first line ends with `(元号なし、旧暦)`.
 
