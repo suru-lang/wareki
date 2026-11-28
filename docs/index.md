@@ -11,6 +11,13 @@ wareki --元号 明治      # the year if Meiji had continued
 The usage of the command is in the [README](https://github.com/suru-lang/wareki/blob/main/README.md).
 
 ```{toctree}
+:maxdepth: 1
+:caption: C
+
+c
+```
+
+```{toctree}
 :maxdepth: 2
 :caption: API
 :glob:

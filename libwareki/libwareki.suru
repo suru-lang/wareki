@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 sugarsweetrobotics(LICENSE)
+# The C library of wareki: libwareki.so (.dylib, .dll) and wareki.h, made by kumu 作る in this folder.
+#   char *wareki_format(int64_t seconds, int64_t offset, const char *format, const char *era);
+#   int64_t wareki_parse(const char *date, int64_t offset);
+# A returned string is freed with wareki_free. On an error a call returns NULL (or 0) and wareki_last_error() has the reason.
+
+「wareki/和暦」 を 読み込む
+「wareki/命令」 を 読み込む
+「時間」 を 読み込む
+「標準」 を 読み込んで 使う
+
+# The time t (seconds from 1970-01-01 0:00 UTC) at the offset z (seconds east of UTC, 32400 for Japan) in the Japanese calendar, as the format f says (「」 for 「%EY%Em月%Ed日 %A %-H時%-M分%-S秒 %Z」). The codes are those of the wareki command. When e is not 「」, the year is counted in the era e as if it had continued. An error (a date outside 445 to 2200 of the old calendar, an unknown era, a date before e began) stops the call with the reason.
+数 を 数 で 文字列 に 文字列 から 和暦書式化する は 文字列
+t を z で f に e から 和暦書式化する とは
+  もし （設 を 日 で 命令内の出力作成する） が
+    文 の 成功 ならば 文 から （文 の 長さ - 1） を 先頭取得する
+    理由 の 失敗 ならば 理由 を 中断する
+ただし 設 とは 書式 は f で 続き元号 は e の 命令内の既定設定
+ただし 日 とは t を z で 時間内の日時にする
+
+例えば （1795824000 を 32400 で 「」 に 「」 から 和暦書式化する） は 「令和8年11月28日 土曜日 9時0分0秒 JST」 です
+例えば （1795824000 を 32400 で 「%EY %{六曜} %{日干支}」 に 「明治」 から 和暦書式化する） は 「明治159年 大安 丙午」 です
+
+# The time (seconds from 1970-01-01 0:00 UTC) of the date s at the offset z: 「2026-11-28」, 「2026-11-28 10:00」, 「@1700000000」, 「明治5年12月3日」, 「令和8年11月28日 10:00」, 「旧暦2033年閏11月1日」 and so on, as the wareki command's -d reads them. Western dates before 1582-10-15 are Julian. A date that cannot be read stops the call with the reason.
+文字列 を 数 で 和暦解釈秒にする は 数
+s を z で 和暦解釈秒にする とは
+  もし （s を 命令内の日付解釈する） が
+    指定 の 成功 ならば 指定 を z で 指定秒にする
+    理由 の 失敗 ならば 理由 を 中断する
+
+例えば （「2026-11-28」 を 32400 で 和暦解釈秒にする） は 1795791600 です
+例えば （「令和8年11月28日 9:00」 を 32400 で 和暦解釈秒にする） は 1795824000 です
+例えば （「@0」 を 32400 で 和暦解釈秒にする） は 0 です
+
+# The seconds of a read date at the offset z.
+命令内の日付指定 を 数 で 指定秒にする は 数
+命令内の今 を z で 指定秒にする とは 「「今」は使えません(秒を渡してください)」 を 中断する
+（秒数 の 命令内の通算秒） を z で 指定秒にする とは 秒数
+（年 と 月 と 日 と 時 と 分 と 秒 の 命令内の年月日） を z で 指定秒にする とは 通日 * 86400 + 時 * 3600 + 分 * 60 + 秒 - z
+ただし 通日 とは
+  もし （年 * 10000 + 月 * 100 + 日） < 15821015 ならば （年 と 月 と 日） を 和暦内のユリウス通日にする
+  そうでなければ （年 と 月 と 日） を 和暦内の西暦通日にする
+（番 と 時 と 分 と 秒 の 命令内の和暦日時） を z で 指定秒にする とは 番 * 86400 + 時 * 3600 + 分 * 60 + 秒 - z
+
+以下は外部に出す関数です
+  和暦書式化する は 「wareki_format」
+  和暦解釈秒にする は 「wareki_parse」
+以上です
+
+指定秒にする は 非公開とする
