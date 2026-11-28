@@ -70,3 +70,17 @@ jobs:
           # 答えられない日・知らないオプションは 1 で終わる
           ! "$W" -d 0400-01-01
           ! "$W" --知らない
+      - name: C のライブラリを確かめる
+        # libwareki/ を共有ライブラリに組み、試験・点検をして、例/main.c を C から動かして答えを比べる
+        working-directory: libwareki
+        run: |
+          ~/go/bin/kumu 試験
+          ~/go/bin/kumu 点検
+          ~/go/bin/kumu 作る
+          cc 例/main.c -I出力 -L出力 -lwareki -Wl,-rpath,"$PWD/出力" -o 出力/例
+          出力/例 | tee 出力/例.txt
+          grep -qx '令和8年11月28日 土曜日 9時0分0秒 JST' 出力/例.txt
+          grep -qx '丙午年 旧暦10月20日 大安 日の干支 丙午' 出力/例.txt
+          grep -qx '1873-01-01 (明治6年1月1日)' 出力/例.txt
+          grep -q '^error: .*元号『知らない元号』を知りません' 出力/例.txt
+          grep -q '^error: .*令和が始まる前です' 出力/例.txt

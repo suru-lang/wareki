@@ -38,6 +38,21 @@ kumu 試験                               # 試験を動かす
 例えば （（今日 を 日干支番号にする） を 干支にする） は 「丙午」 です
 ```
 
+### 作ってあるファイル
+
+0.2.0 から、[リリース](https://github.com/suru-lang/wareki/releases)ごとに linux-amd64・linux-arm64・macos-arm64・windows-amd64 の `wareki-版-環境.tar.gz`(Windows は `.zip`)があります。リリースを公開すると、ワークフロー `.github/workflows/配布.yml` が作ります。中にコマンド(`bin/wareki`)と C のライブラリ(`lib/`・`include/wareki.h`)があり、動かすのにほかには何も要りません(する も clang も要りません)。
+
+### C から
+
+[`libwareki/`](libwareki/README_jp.md) で、ライブラリを C・C++・Python・Go・Rust などから呼べる共有ライブラリ(`libwareki.so`・`.dylib`・`.dll` と `wareki.h`)にします。関数は2つです:
+
+```c
+char *wareki_format(int64_t seconds, int64_t offset, const char *format, const char *era);
+int64_t wareki_parse(const char *date, int64_t offset);
+```
+
+`wareki_format(1795824000, 9 * 3600, "", "")` は 「令和8年11月28日 土曜日 9時0分0秒 JST」 です。説明は [libwareki/README_jp.md](libwareki/README_jp.md) にあります。
+
 ## 使い方
 
 ```sh
@@ -84,7 +99,7 @@ wareki '+%EY%-m月%-d日 %{干支}'      # date +書式 のような書式
 
 ## API ドキュメント
 
-ライブラリの API ドキュメントは、`和暦.suru` と `元号表.suru`(`組.suru` の `文書` に書いたファイル)の注釈から作ります。ファイルの頭の注釈と、公開の定義のすぐ上の注釈で、英語で書いています。公開先は https://suru-lang-wareki.readthedocs.io/en/latest/ です。
+ライブラリの API ドキュメントは、`和暦.suru` と `元号表.suru`(`組.suru` の `文書` に書いたファイル)の注釈から作ります。ファイルの頭の注釈と、公開の定義のすぐ上の注釈で、英語で書いています。公開先は https://wareki.readthedocs.io/en/latest/ です。
 
 ```sh
 kumu 文書                                                            # docs/api/和暦.md と docs/api/元号表.md を書く

@@ -38,6 +38,21 @@ Other Suru programs can read the library `「和暦」` (the eras, the sexagenar
 例えば （（今日 を 日干支番号にする） を 干支にする） は 「丙午」 です
 ```
 
+### Prebuilt files
+
+From version 0.2.0, each [release](https://github.com/suru-lang/wareki/releases) has `wareki-VERSION-PLATFORM.tar.gz` (`.zip` for Windows) for linux-amd64, linux-arm64, macos-arm64 and windows-amd64, made by the workflow `.github/workflows/配布.yml` when a release is published. Each has the command (`bin/wareki`) and the C library (`lib/`, `include/wareki.h`), and needs nothing else to run (no Suru, no clang).
+
+### From C
+
+[`libwareki/`](libwareki/README.md) makes the library into a shared library that C, C++, Python, Go, Rust and so on can call (`libwareki.so`, `.dylib`, `.dll` and `wareki.h`), with two functions:
+
+```c
+char *wareki_format(int64_t seconds, int64_t offset, const char *format, const char *era);
+int64_t wareki_parse(const char *date, int64_t offset);
+```
+
+`wareki_format(1795824000, 9 * 3600, "", "")` is 「令和8年11月28日 土曜日 9時0分0秒 JST」. The manual is [libwareki/README.md](libwareki/README.md).
+
 ## Usage
 
 ```sh
@@ -84,7 +99,7 @@ The exit code is 0 on success and 1 for an unknown option, a date that cannot be
 
 ## API documentation
 
-The API documentation of the library is made from the comments in `和暦.suru` and `元号表.suru` (the files named by `文書` in `組.suru`): the head comment of each file and the comment right above each public definition, written in English. It is published at https://suru-lang-wareki.readthedocs.io/en/latest/.
+The API documentation of the library is made from the comments in `和暦.suru` and `元号表.suru` (the files named by `文書` in `組.suru`): the head comment of each file and the comment right above each public definition, written in English. It is published at https://wareki.readthedocs.io/en/latest/.
 
 ```sh
 kumu 文書                                                            # writes docs/api/和暦.md and docs/api/元号表.md

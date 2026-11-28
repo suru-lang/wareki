@@ -1,0 +1,144 @@
+# Builds the wareki command and the C library (libwareki) for Linux, macOS and Windows,
+# and attaches them to the GitHub release when a release is published.
+# On a pull request (and from the Actions tab) it only builds and keeps the files as workflow artifacts.
+# リリースを公開すると、wareki のコマンドと C のライブラリを Linux・macOS・Windows 用に作ってリリースに付けます。
+# PR(と Actions の画面から動かしたとき)は作るだけで、ファイルはワークフローの成果物に置きます。
+name: 配布
+
+on:
+  release:
+    types: [published]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Attach to this existing release tag (e.g. v0.2.0); empty = build only / このタグのリリースに付ける(空なら作るだけ)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 22.04 で作ると、古めの glibc(2.35 以上)の Linux でも動く
+          - os: ubuntu-22.04
+            platform: linux-amd64
+          - os: ubuntu-22.04-arm
+            platform: linux-arm64
+          - os: macos-latest
+            platform: macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: clang を入れる(Linux)
+        # 22.04 の clang 14 は opaque pointer の IR を読めないので、apt.llvm.org の clang 18 を入れて CC で選ぶ
+        if: runner.os == 'Linux'
+        run: |
+          wget -q https://apt.llvm.org/llvm.sh
+          sudo bash llvm.sh 18
+          echo "CC=clang-18" >> "$GITHUB_ENV"
+      - name: kumu を入れる
+        run: go install github.com/suru-lang/suru/cmd/kumu@v0.13.0
+      - name: 作る
+        run: |
+          ~/go/bin/kumu 作る
+          cd libwareki && ~/go/bin/kumu 作る
+      - name: macOS のライブラリの名前を @rpath にする
+        if: runner.os == 'macOS'
+        run: install_name_tool -id @rpath/libwareki.dylib libwareki/出力/libwareki.dylib
+      - name: まとめる
+        id: pack
+        run: |
+          VER=$(sed -n 's/^版 とは 「\(.*\)」$/\1/p' 組.suru)
+          D="wareki-$VER-${{ matrix.platform }}"
+          mkdir -p "$D/bin" "$D/lib" "$D/include"
+          cp 出力/wareki "$D/bin/"
+          cp libwareki/出力/libwareki.* "$D/lib/"
+          cp libwareki/出力/wareki.h "$D/include/"
+          cp libwareki/例/main.c "$D/example.c"
+          cp LICENSE "$D/"
+          cp 道具/QDates.jl-LICENSE.md "$D/"
+          cp libwareki/README.md libwareki/README_jp.md "$D/"
+          "$D/bin/wareki" -d 2026-11-28 -a
+          tar -czf "$D.tar.gz" "$D"
+          echo "file=$D.tar.gz" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: ${{ steps.pack.outputs.file }}
+      - name: リリースに付ける
+        if: github.event_name == 'release' || inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: gh release upload "$TAG" "${{ steps.pack.outputs.file }}" --clobber
+
+  # Windows では MSYS2 の UCRT64(clang・lld・Go)で作る。lld は日本語の道(出力/)に書くのに要る
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git
+            zip
+            mingw-w64-ucrt-x86_64-clang
+            mingw-w64-ucrt-x86_64-lld
+            mingw-w64-ucrt-x86_64-go
+            mingw-w64-ucrt-x86_64-ntldd
+      - name: kumu を入れる
+        run: go install github.com/suru-lang/suru/cmd/kumu@v0.13.0
+      - name: 作る
+        run: |
+          export PATH="$(cygpath -u "$(go env GOPATH)")/bin:$PATH"
+          kumu 作る
+          cd libwareki && kumu 作る
+      - name: まとめる
+        id: pack
+        run: |
+          set -x
+          # Windows の checkout は改行が CRLF のことがあるので \r を除く
+          VER=$(tr -d '\r' < 組.suru | sed -n 's/^版 とは 「\(.*\)」$/\1/p')
+          D="wareki-$VER-windows-amd64"
+          mkdir -p "$D/bin" "$D/lib" "$D/include"
+          cp 出力/wareki.exe "$D/bin/"
+          cp libwareki/出力/libwareki.dll "$D/bin/"
+          cp libwareki/出力/libwareki.dll.a "$D/lib/"
+          cp libwareki/出力/wareki.h "$D/include/"
+          cp libwareki/例/main.c "$D/example.c"
+          cp LICENSE 道具/QDates.jl-LICENSE.md "$D/"
+          cp libwareki/README.md libwareki/README_jp.md "$D/"
+          # MSYS2 の DLL を使っていれば、一緒に入れる(Windows の DLL はそのまま)
+          for f in "$D/bin/wareki.exe" "$D/bin/libwareki.dll"; do
+            { ntldd -R "$f" || true; } | { grep -i ucrt64 || true; } | sed 's/.*=> \(.*\.dll\).*/\1/' | while read -r dll; do
+              cp -n "$(cygpath -u "$dll")" "$D/bin/" || true
+            done
+          done
+          ls "$D/bin"
+          "$D/bin/wareki.exe" -d 2026-11-28 -a
+          zip -qr "$D.zip" "$D"
+          echo "file=$D.zip" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-amd64
+          path: ${{ steps.pack.outputs.file }}
+      - name: リリースに付ける
+        if: github.event_name == 'release' || inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        shell: pwsh
+        run: gh release upload "$env:TAG" "${{ steps.pack.outputs.file }}" --clobber
