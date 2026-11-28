@@ -109,7 +109,9 @@ jobs:
       - name: まとめる
         id: pack
         run: |
-          VER=$(sed -n 's/^版 とは 「\(.*\)」$/\1/p' 組.suru)
+          set -x
+          # Windows の checkout は改行が CRLF のことがあるので \r を除く
+          VER=$(tr -d '\r' < 組.suru | sed -n 's/^版 とは 「\(.*\)」$/\1/p')
           D="wareki-$VER-windows-amd64"
           mkdir -p "$D/bin" "$D/lib" "$D/include"
           cp 出力/wareki.exe "$D/bin/"
@@ -121,7 +123,7 @@ jobs:
           cp libwareki/README.md libwareki/README_jp.md "$D/"
           # MSYS2 の DLL を使っていれば、一緒に入れる(Windows の DLL はそのまま)
           for f in "$D/bin/wareki.exe" "$D/bin/libwareki.dll"; do
-            ntldd -R "$f" | grep -i ucrt64 | sed 's/.*=> \(.*\.dll\).*/\1/' | while read -r dll; do
+            { ntldd -R "$f" || true; } | { grep -i ucrt64 || true; } | sed 's/.*=> \(.*\.dll\).*/\1/' | while read -r dll; do
               cp -n "$(cygpath -u "$dll")" "$D/bin/" || true
             done
           done
