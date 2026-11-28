@@ -1,20 +1,21 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 sugarsweetrobotics(LICENSE)
-# 大化(645年)から令和までの全部の元号の表です。
+# The table of every era (元号) from 大化 (645) to 令和. 和暦.suru reads it; write `「元号表」 を 読み込む` to use it alone.
 #
-# 始め は元号が始まった日(改元の日)の通日、元年 は元年の旧暦の年(明治6年からはグレゴリオ暦の年と同じ)、改元日 はその日の旧暦の日付です。
-# 改元日は、japanera(https://github.com/nagataaaas/Japanera、MIT)の改元の日(先発グレゴリオ暦)を 旧暦表.suru で旧暦にしたもので、
-# 試験(試験/元号表試験.suru)が、始め を旧暦にすると 改元日 になることを確かめます。
-# 明治は慶応4年1月1日にさかのぼって始まります(改元の詔のとおり)。元号のない年(654〜686年・686〜701年)は名前が 「」 です。
-# 南北朝(1331〜1392年)は 朝 が 「南朝」 か 「北朝」 で、両方に使われた 元徳・建武 と、合一(明徳3年閏10月5日)の後の 明徳 は 「」 です。
+# 始め is the day number of the first day of the era (the day of the change of era), 元年 is the calendar year of its first year
+# (the old calendar's year; from Meiji 6 the Gregorian year), and 改元日 is the old-calendar date of that first day.
+# The first days come from japanera (https://github.com/nagataaaas/Japanera, MIT; proleptic Gregorian dates), turned into the old calendar
+# with 旧暦表.suru; 試験/元号表試験.suru checks that every 始め gives its 改元日. Meiji begins on 慶応4年1月1日, as the edict says.
+# Times with no era (654–686, 686–701) have the name 「」. During the Northern and Southern Courts (1331–1392) 朝 is 「南朝」 or 「北朝」;
+# 元徳 and 建武, used by both, and 明徳 after the reunion (明徳3年閏10月5日) have 「」.
 
-# 元号: 名前・読み・朝(「」・「南朝」・「北朝」)・始め(その日から、通日)・元年(元年の年)・改元日(旧暦)。
+# An era: name, reading, court (「」, 「南朝」 or 「北朝」), first day (day number), calendar year of its first year, and the old-calendar date of its first day.
 元号 とは 名前 は 文字列 で 読み は 文字列 で 朝 は 文字列 で 始め は 数 で 元年 は 数 で 改元日 は 文字列 の 組
 
-# 元号の数。
+# The number of eras in the table (times with no era and the two courts' eras counted separately).
 元号の数 とは 251
 
-# k 番目(1 から、始めの順)の元号。
+# The k-th era (from 1, in the order they began).
 数 を 元号番目にする は 元号
 1 を 元号番目にする とは 名前 は 「大化」 で 読み は 「たいか」 で 朝 は 「」 で 始め は -483746 で 元年 は 645 で 改元日 は 「645年6月19日」 の 元号
 2 を 元号番目にする とは 名前 は 「白雉」 で 読み は 「はくち」 で 朝 は 「」 で 始め は -482037 で 元年 は 650 で 改元日 は 「650年2月15日」 の 元号

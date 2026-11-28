@@ -25,13 +25,10 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y clang
       - name: kumu と suruc を入れる
-        # @main は Go のモジュールのプロキシが少し前の main を覚えていることがあるので、GitHub から直接取る
-        env:
-          GOPROXY: direct
-          GONOSUMDB: github.com/suru-lang/*
+        # 公開された する 0.13.0 で確かめる(README の「する 0.13.0 以上」)。する を上げるときは .readthedocs.yaml の版と一緒に上げる
         run: |
-          go install github.com/suru-lang/suru/cmd/kumu@main
-          go install github.com/suru-lang/suru/cmd/suruc@main
+          go install github.com/suru-lang/suru/cmd/kumu@v0.13.0
+          go install github.com/suru-lang/suru/cmd/suruc@v0.13.0
       - name: 旧暦の表を確かめる
         # 旧暦表.suru が 道具/QTSRC.bin から作ったままか、1873〜2200年の毎月が天文計算と合うか
         run: |
