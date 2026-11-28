@@ -6,13 +6,36 @@ A `date`-like command, written in the Japanese programming language [Suru](https
 
 It is being built in stages (plan: [#1](https://github.com/suru-lang/wareki/issues/1)). This version answers, and reads, the era date for every era from 大化 (645) to 令和, including both courts of the Northern and Southern Courts period, the day of the week, the sexagenary cycle (jikkan jūnishi) of the year and of the day, and the old lunisolar calendar (kyūreki) and rokuyō, for dates from 445 to 2200. From Meiji 6 (1873-01-01, when Japan moved to the Gregorian calendar) the month and day are Gregorian; before that they are the old calendar's, as they were written then. Western dates before 1582-10-15 are Julian, as in Japanese history books (`-g` for the proleptic Gregorian).
 
-## Building
+## Installing and building
 
 With [kumu](https://github.com/suru-lang/suru/blob/main/README.md):
 
 ```sh
-kumu 作る      # in a clone of this repository: makes 出力/wareki
-kumu 試験      # runs the tests
+kumu 導入 github.com/suru-lang/wareki   # build the newest version and put wareki in ~/.local/bin
+kumu 作る                               # in a clone of this repository: makes 出力/wareki
+kumu 導入                               # in a clone: put that build in ~/.local/bin
+kumu 試験                               # runs the tests
+```
+
+`kumu 導入` says how to add `~/.local/bin` to PATH if it is missing, and `--先 フォルダ` puts wareki somewhere else. It needs Suru 0.13.0 or later (`組.suru` names the files of the API documentation with `文書`).
+
+### As a library
+
+Other Suru programs can read the library `「和暦」` (the eras, the sexagenary cycle, the old calendar and the formatter; see "API documentation"). Add this repository to `依存` in your `組.suru`:
+
+```suru
+依存 とは 「github.com/suru-lang/wareki」
+```
+
+```suru
+「wareki/和暦」 を 読み込んで 使う
+
+# 2026-11-28 is 令和8年11月28日, a 大安 day of 丙午
+今日 とは 2026 と 11 と 28 を 西暦通日にする
+
+例えば （（今日 を 和暦日付にして 取出する） を 和暦文字列にする） は 「令和8年11月28日」 です
+例えば （（今日 を 旧暦にして 取出する） を 六曜にする） は 「大安」 です
+例えば （（今日 を 日干支番号にする） を 干支にする） は 「丙午」 です
 ```
 
 ## Usage
@@ -58,6 +81,17 @@ The exit code is 0 on success and 1 for an unknown option, a date that cannot be
 `旧暦表.suru` is made by `道具/旧暦表を作る.py` from the table of [QDates.jl](https://github.com/antimon2/QDates.jl) (`道具/QTSRC.bin`, MIT, Copyright (c) 2017 Shunsuke GOTOH; its license is `道具/QDates.jl-LICENSE.md`), which is based on Tadayoshi Funaba's qref.c. It has the first day of every month and the leap months from 445 to 2200. The 2033 problem is settled as the National Astronomical Observatory of Japan does (a leap 11th month in 2033).
 
 `道具/旧暦表を確かめる.py` checks every month from 1873 to 2200 against an astronomical computation (new moons and the middle solar terms, by Meeus's formulas) in CI. In the last run, 4,025 months were the same, 10 were within 20 minutes of midnight (where the computation is not precise enough to tell), 22 were next to months with two middle solar terms (where the rules alone do not decide), and none were different.
+
+## API documentation
+
+The API documentation of the library is made from the comments in `和暦.suru` and `元号表.suru` (the files named by `文書` in `組.suru`): the head comment of each file and the comment right above each public definition, written in English. It is published at https://suru-lang-wareki.readthedocs.io/en/latest/.
+
+```sh
+kumu 文書                                                            # writes docs/api/和暦.md and docs/api/元号表.md
+pip install -r docs/requirements.txt && sphinx-build docs docs/_build   # HTML in docs/_build
+```
+
+`docs/` and `.readthedocs.yaml` were written by `kumu 文書 --雛形`. On every build, Read the Docs downloads kumu 0.13.0, runs `kumu 文書 --出力 docs/api` and then Sphinx, so the generated pages are not committed. The editor hover shows the same descriptions.
 
 ## License
 
