@@ -99,7 +99,7 @@ wareki '+%EY%-m月%-d日 %{干支}'      # date +書式 のような書式
 
 ## API ドキュメント
 
-ライブラリの API ドキュメントは、`和暦.suru` と `元号表.suru`(`組.suru` の `文書` に書いたファイル)の注釈から作ります。ファイルの頭の注釈と、公開の定義のすぐ上の注釈で、英語で書いています。公開先は https://suru-lang-wareki.readthedocs.io/en/latest/ です。
+ライブラリの API ドキュメントは、`和暦.suru` と `元号表.suru`(`組.suru` の `文書` に書いたファイル)の注釈から作ります。ファイルの頭の注釈と、公開の定義のすぐ上の注釈で、英語で書いています。公開先は https://wareki.readthedocs.io/en/latest/ です。
 
 ```sh
 kumu 文書                                                            # docs/api/和暦.md と docs/api/元号表.md を書く

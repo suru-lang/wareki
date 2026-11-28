@@ -99,7 +99,7 @@ The exit code is 0 on success and 1 for an unknown option, a date that cannot be
 
 ## API documentation
 
-The API documentation of the library is made from the comments in `和暦.suru` and `元号表.suru` (the files named by `文書` in `組.suru`): the head comment of each file and the comment right above each public definition, written in English. It is published at https://suru-lang-wareki.readthedocs.io/en/latest/.
+The API documentation of the library is made from the comments in `和暦.suru` and `元号表.suru` (the files named by `文書` in `組.suru`): the head comment of each file and the comment right above each public definition, written in English. It is published at https://wareki.readthedocs.io/en/latest/.
 
 ```sh
 kumu 文書                                                            # writes docs/api/和暦.md and docs/api/元号表.md
