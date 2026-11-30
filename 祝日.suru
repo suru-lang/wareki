@@ -1,0 +1,255 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 sugarsweetrobotics(LICENSE)
+# Japanese public holidays and bank business days. Write `「祝日」 を 読み込む` in your file (`「wareki/祝日」` from a project that depends on wareki) and use the names with the `祝日内の` prefix, like `祝日内の祝日名にする`.
+#
+# Days are day numbers (通日) as in 和暦.suru: 1970-01-01 is 0 (`（2026 と 11 と 28） を 和暦内の西暦通日にする`).
+# The holidays follow the Act on National Holidays from 20 July 1948: the holidays of each year as the law stood then, the one-off holidays for imperial ceremonies, the substitute holiday (振替休日, from 12 April 1973) and the citizens' holiday between two holidays (国民の休日, from 27 December 1985).
+# The vernal and autumnal equinox days are computed with the usual formula (good from 1900 to 2150). The government fixes them each February for the next year only, so later years are a forecast.
+# Bank holidays are those of the Banking Act: Saturdays, Sundays, holidays, and 31 December, 2 January and 3 January.
+
+「標準」 を 読み込んで 使う
+「wareki/和暦」 を 読み込んで 使う
+
+# A holiday: its day number and its name.
+祝日 とは 通日 は 数 で 名前 は 文字列 の 組
+
+# --- 日付 ---
+
+# The Gregorian （年 と 月 と 日） of day n.
+数 を 年月日にする は 数 の リスト
+n を 年月日にする とは y + （もし m <= 2 ならば 1 そうでなければ 0） と m と d
+ただし z とは n + 719468
+ただし 紀 とは z を 146097 で 商にする
+ただし 紀内日 とは z - 紀 * 146097
+ただし 紀内年 とは （紀内日 - （紀内日 を 1460 で 商にする） + （紀内日 を 36524 で 商にする） - （紀内日 を 146096 で 商にする）） を 365 で 商にする
+ただし y とは 紀内年 + 紀 * 400
+ただし 年内日 とは 紀内日 - （365 * 紀内年 + （紀内年 を 4 で 商にする） - （紀内年 を 100 で 商にする））
+ただし 月位 とは （5 * 年内日 + 2） を 153 で 商にする
+ただし d とは 年内日 - （（153 * 月位 + 2） を 5 で 商にする） + 1
+ただし m とは もし 月位 < 10 ならば 月位 + 3 そうでなければ 月位 - 9
+
+例えば （20785 を 年月日にする） は （2026 と 11 と 28） です
+例えば （-1 を 年月日にする） は （1969 と 12 と 31） です
+例えば （（（2000 と 2 と 29） を 西暦通日にする） を 年月日にする） は （2000 と 2 と 29） です
+
+# --- 春分と秋分 ---
+
+# The day in March of the vernal equinox day of year y (from 1900 to 2150).
+数 を 春分日にする は 数
+y を 春分日にする とは y を （もし y < 1980 ならば 20.8357 そうでなければ もし y < 2100 ならば 20.8431 そうでなければ 21.851） で 分点日にする
+
+# The day in September of the autumnal equinox day of year y (from 1900 to 2150).
+数 を 秋分日にする は 数
+y を 秋分日にする とは y を （もし y < 1980 ならば 23.2588 そうでなければ もし y < 2100 ならば 23.2488 そうでなければ 24.2488） で 分点日にする
+
+# The usual formula for the equinox days: the constant plus 0.242194 a year, less the leap days (counted toward 0).
+数 を 数 で 分点日にする は 数
+y を c で 分点日にする とは （c + 0.242194 * （y - 1980） - 閏数） を 切捨する
+ただし 年差 とは y - （もし y < 1980 ならば 1983 そうでなければ 1980）
+ただし 閏数 とは もし 年差 < 0 ならば 0 - （（0 - 年差） を 4 で 商にする） そうでなければ 年差 を 4 で 商にする
+
+例えば （2026 を 春分日にする） は 20 です
+例えば （2026 を 秋分日にする） は 23 です
+例えば （2012 を 秋分日にする） は 22 です
+例えば （1979 を 春分日にする） は 21 です
+例えば （1970 を 春分日にする） は 21 です
+例えば （1970 を 秋分日にする） は 23 です
+
+# --- 国民の祝日 ---
+
+# Whether day d of a month is its k-th Monday (w is the day of the week, 0 for Sunday).
+数 が 数 で 数 に 第月曜である は 真偽
+d が w で k に 第月曜である とは w = 1 かつ （（d - 1） を 7 で 商にする） = k - 1
+
+# The name of the national holiday that the law puts on （年 と 月 と 日） (w is the day of the week), or 「」.
+# Substitute holidays and citizens' holidays are not here (see `祝日名にする`).
+数 の リスト を 数 で 法定祝日名にする は 文字列
+y と m と d を w で 法定祝日名にする とは
+  もし y < 1948 または （y = 1948 かつ （m < 7 または （m = 7 かつ d < 20））） ならば 「」
+  そうでなければ もし m = 1 ならば
+    もし d = 1 ならば 「元日」
+    そうでなければ もし y <= 1999 かつ d = 15 ならば 「成人の日」
+    そうでなければ もし y >= 2000 かつ d が w で 2 に 第月曜である ならば 「成人の日」
+    そうでなければ 「」
+  そうでなければ もし m = 2 ならば
+    もし y >= 1967 かつ d = 11 ならば 「建国記念の日」
+    そうでなければ もし y >= 2020 かつ d = 23 ならば 「天皇誕生日」
+    そうでなければ もし y = 1989 かつ d = 24 ならば 「昭和天皇の大喪の礼」
+    そうでなければ 「」
+  そうでなければ もし m = 3 ならば （もし d = （y を 春分日にする） ならば 「春分の日」 そうでなければ 「」）
+  そうでなければ もし m = 4 ならば
+    もし d = 29 ならば （もし y <= 1988 ならば 「天皇誕生日」 そうでなければ もし y <= 2006 ならば 「みどりの日」 そうでなければ 「昭和の日」）
+    そうでなければ もし y = 1959 かつ d = 10 ならば 「皇太子明仁親王の結婚の儀」
+    そうでなければ 「」
+  そうでなければ もし m = 5 ならば
+    もし d = 3 ならば 「憲法記念日」
+    そうでなければ もし d = 4 かつ y >= 2007 ならば 「みどりの日」
+    そうでなければ もし d = 5 ならば 「こどもの日」
+    そうでなければ もし y = 2019 かつ d = 1 ならば 「天皇の即位の日」
+    そうでなければ 「」
+  そうでなければ もし m = 6 ならば （もし y = 1993 かつ d = 9 ならば 「皇太子徳仁親王の結婚の儀」 そうでなければ 「」）
+  そうでなければ もし m = 7 ならば
+    もし y = 2020 ならば （もし d = 23 ならば 「海の日」 そうでなければ もし d = 24 ならば 「スポーツの日」 そうでなければ 「」）
+    そうでなければ もし y = 2021 ならば （もし d = 22 ならば 「海の日」 そうでなければ もし d = 23 ならば 「スポーツの日」 そうでなければ 「」）
+    そうでなければ もし y >= 1996 かつ y <= 2002 かつ d = 20 ならば 「海の日」
+    そうでなければ もし y >= 2003 かつ d が w で 3 に 第月曜である ならば 「海の日」
+    そうでなければ 「」
+  そうでなければ もし m = 8 ならば
+    もし y = 2020 ならば （もし d = 10 ならば 「山の日」 そうでなければ 「」）
+    そうでなければ もし y = 2021 ならば （もし d = 8 ならば 「山の日」 そうでなければ 「」）
+    そうでなければ もし y >= 2016 かつ d = 11 ならば 「山の日」
+    そうでなければ 「」
+  そうでなければ もし m = 9 ならば
+    もし d = （y を 秋分日にする） ならば 「秋分の日」
+    そうでなければ もし y >= 1966 かつ y <= 2002 かつ d = 15 ならば 「敬老の日」
+    そうでなければ もし y >= 2003 かつ d が w で 3 に 第月曜である ならば 「敬老の日」
+    そうでなければ 「」
+  そうでなければ もし m = 10 ならば
+    もし y >= 1966 かつ y <= 1999 かつ d = 10 ならば 「体育の日」
+    そうでなければ もし y >= 2000 かつ y <= 2019 かつ d が w で 2 に 第月曜である ならば 「体育の日」
+    そうでなければ もし y >= 2022 かつ d が w で 2 に 第月曜である ならば 「スポーツの日」
+    そうでなければ もし y = 2019 かつ d = 22 ならば 「即位礼正殿の儀」
+    そうでなければ 「」
+  そうでなければ もし m = 11 ならば
+    もし d = 3 ならば 「文化の日」
+    そうでなければ もし d = 23 ならば 「勤労感謝の日」
+    そうでなければ もし y = 1990 かつ d = 12 ならば 「即位礼正殿の儀」
+    そうでなければ 「」
+  そうでなければ もし y >= 1989 かつ y <= 2018 かつ d = 23 ならば 「天皇誕生日」
+  そうでなければ 「」
+
+# The name of the national holiday on day n (not substitute or citizens' holidays), or 「」.
+数 を 国民の祝日名にする は 文字列
+n を 国民の祝日名にする とは （n を 年月日にする） を （n を 曜日番号にする） で 法定祝日名にする
+
+# Whether day n is a national holiday, a Sunday or not, and every day back to the last Sunday is one too (for 振替休日).
+数 が 日曜から続く祝日である は 真偽
+n が 日曜から続く祝日である とは
+  （n を 国民の祝日名にする） != 「」 かつ （（n を 曜日番号にする） = 0 または n - 1 が 日曜から続く祝日である）
+
+# Whether day n is a substitute holiday (振替休日).
+# From 1973-04-12 to 2006 it is the Monday after a holiday on Sunday; from 2007 it is the first day after a holiday on Sunday that is not a holiday.
+数 が 振替休日である は 真偽
+n が 振替休日である とは
+  もし n < 振替休日の始まり または （n を 国民の祝日名にする） != 「」 ならば 偽
+  そうでなければ もし n < 新しい振替休日の始まり ならば （n を 曜日番号にする） = 1 かつ （n - 1 を 国民の祝日名にする） != 「」
+  そうでなければ n - 1 が 日曜から続く祝日である
+
+振替休日の始まり とは 1973 と 4 と 12 を 西暦通日にする
+新しい振替休日の始まり とは 2007 と 1 と 1 を 西暦通日にする
+国民の休日の始まり とは 1985 と 12 と 27 を 西暦通日にする
+
+# Whether day n is a citizens' holiday (国民の休日): not a holiday itself, but the day before and the day after are national holidays.
+# Before 2007 a Sunday or a substitute holiday is not one.
+数 が 国民の休日である は 真偽
+n が 国民の休日である とは
+  n >= 国民の休日の始まり かつ （n を 国民の祝日名にする） = 「」 かつ （n - 1 を 国民の祝日名にする） != 「」 かつ （n + 1 を 国民の祝日名にする） != 「」
+    かつ （n >= 新しい振替休日の始まり または （（n を 曜日番号にする） != 0 かつ n が 振替休日でない））
+
+# --- 祝日と休日 ---
+
+# The name of the holiday on day n, or 「」 when it is not one: a national holiday (「元日」, 「春分の日」, …), 「振替休日」 or 「国民の休日」.
+数 を 祝日名にする は 文字列
+n を 祝日名にする とは
+  もし 名 != 「」 ならば 名
+  そうでなければ もし n が 振替休日である ならば 「振替休日」
+  そうでなければ もし n が 国民の休日である ならば 「国民の休日」
+  そうでなければ 「」
+ただし 名 とは n を 国民の祝日名にする
+
+例えば （（2026 と 1 と 12） を 西暦通日にして 祝日名にする） は 「成人の日」 です
+例えば （（2026 と 5 と 6） を 西暦通日にして 祝日名にする） は 「振替休日」 です
+例えば （（2026 と 9 と 22） を 西暦通日にして 祝日名にする） は 「国民の休日」 です
+例えば （（2019 と 4 と 30） を 西暦通日にして 祝日名にする） は 「国民の休日」 です
+例えば （（2020 と 7 と 24） を 西暦通日にして 祝日名にする） は 「スポーツの日」 です
+例えば （（2026 と 11 と 30） を 西暦通日にして 祝日名にする） は 「」 です
+
+# Whether day n is a holiday (a national holiday, a substitute holiday or a citizens' holiday).
+数 が 祝日である は 真偽
+n が 祝日である とは （n を 祝日名にする） != 「」
+例えば （（（2026 と 11 と 24） を 西暦通日にする） が 祝日である） は 偽 です
+
+# The holidays of year y in order.
+数 を 祝日一覧にする は 祝日 の リスト
+y を 祝日一覧にする とは （（始め から 終わり を 範囲にする） から 祝日であること で 選別する） の それぞれ を 祝日作成する
+ただし 始め とは y と 1 と 1 を 西暦通日にする
+ただし 終わり とは y と 12 と 31 を 西暦通日にする
+ただし n を 祝日作成する とは 通日 は n で 名前 は （n を 祝日名にする） の 祝日
+
+例えば （2026 を 祝日一覧にする） の 長さ は 18 です
+
+# --- 銀行の営業日 ---
+
+# Whether day n is a bank holiday: a Saturday, a Sunday, a holiday, or 31 December, 2 January or 3 January.
+数 が 銀行休業日である は 真偽
+n が 銀行休業日である とは
+  w = 0 または w = 6 または n が 祝日である または （m = 12 かつ d = 31） または （m = 1 かつ （d = 2 または d = 3））
+ただし w とは n を 曜日番号にする
+ただし 日付 とは n を 年月日にする
+ただし m とは 日付 から 2 を 番目取得する
+ただし d とは 日付 の 最後
+
+# Whether banks are open on day n.
+数 が 営業日である は 真偽
+n が 営業日である とは n が 銀行休業日でない
+
+例えば （（（2026 と 11 と 30） を 西暦通日にする） が 銀行休業日である） は 偽 です
+例えば （（（2026 と 12 と 31） を 西暦通日にする） が 営業日である） は 偽 です
+
+# The first business day after day n.
+数 を 翌営業日にする は 数
+n を 翌営業日にする とは n + 1 を 翌営業日調整する
+例えば （（2026 と 12 と 30） を 西暦通日にして 翌営業日にする） は （2027 と 1 と 4） を 西暦通日にする です
+
+# The last business day before day n.
+数 を 前営業日にする は 数
+n を 前営業日にする とは n - 1 を 前営業日調整する
+例えば （（2027 と 1 と 4） を 西暦通日にして 前営業日にする） は （2026 と 12 と 30） を 西暦通日にする です
+
+# Day n if it is a business day, or else the next one (the "following" convention: a payment due on a holiday moves to the next business day).
+数 を 翌営業日調整する は 数
+n を 翌営業日調整する とは もし n が 営業日である ならば n そうでなければ n + 1 を 翌営業日調整する
+例えば （（2026 と 11 と 28） を 西暦通日にして 翌営業日調整する） は （2026 と 11 と 30） を 西暦通日にする です
+
+# Day n if it is a business day, or else the one before (the "preceding" convention).
+数 を 前営業日調整する は 数
+n を 前営業日調整する とは もし n が 営業日である ならば n そうでなければ n - 1 を 前営業日調整する
+例えば （（2026 と 11 と 28） を 西暦通日にして 前営業日調整する） は （2026 と 11 と 27） を 西暦通日にする です
+
+# The next business day from day n, unless that falls in the next month; then the business day before (the "modified following" convention).
+数 を 修正翌営業日調整する は 数
+n を 修正翌営業日調整する とは
+  もし （（後 を 年月日にする） から 2 を 番目取得する） = （（n を 年月日にする） から 2 を 番目取得する） ならば 後
+  そうでなければ n を 前営業日調整する
+ただし 後 とは n を 翌営業日調整する
+例えば （（2026 と 1 と 31） を 西暦通日にして 修正翌営業日調整する） は （2026 と 1 と 30） を 西暦通日にする です
+例えば （（2026 と 2 と 28） を 西暦通日にして 修正翌営業日調整する） は （2026 と 2 と 27） を 西暦通日にする です
+
+# The business day k business days after day n (before it when k is negative; day n itself when k is 0).
+数 を 数 で 営業日加算する は 数
+n を k で 営業日加算する とは
+  もし k = 0 ならば n
+  そうでなければ もし k > 0 ならば （n を 翌営業日にする） を （k - 1） で 営業日加算する
+  そうでなければ （n を 前営業日にする） を （k + 1） で 営業日加算する
+例えば （（2026 と 12 と 28） を 西暦通日にして 3 で 営業日加算する） は （2027 と 1 と 4） を 西暦通日にする です
+例えば （（2027 と 1 と 4） を 西暦通日にして -1 で 営業日加算する） は （2026 と 12 と 30） を 西暦通日にする です
+
+# The number of business days after day a up to day b (a < d <= b). Negative when b is before a.
+数 から 数 を 営業日数にする は 数
+a から b を 営業日数にする とは
+  もし b < a ならば 0 - （b から a を 営業日数にする）
+  そうでなければ （（a + 1 から b を 範囲にする） から 営業日であること で 選別する） の 長さ
+例えば （（（2026 と 12 と 1） を 西暦通日にする） から （（2026 と 12 と 31） を 西暦通日にする） を 営業日数にする） は 21 です
+
+# The first business day of month m of year y.
+数 と 数 を 月初営業日にする は 数
+y と m を 月初営業日にする とは （y と m と 1 を 西暦通日にする） を 翌営業日調整する
+例えば （2027 と 1 を 月初営業日にする） は （2027 と 1 と 4） を 西暦通日にする です
+
+# The last business day of month m of year y.
+数 と 数 を 月末営業日にする は 数
+y と m を 月末営業日にする とは （（もし m = 12 ならば y + 1 と 1 と 1 そうでなければ y と m + 1 と 1） を 西暦通日にする） - 1 を 前営業日調整する
+例えば （2026 と 10 を 月末営業日にする） は （2026 と 10 と 30） を 西暦通日にする です
+例えば （2026 と 12 を 月末営業日にする） は （2026 と 12 と 30） を 西暦通日にする です
+
+分点日にする と 第月曜である と 法定祝日名にする と 日曜から続く祝日である と 振替休日の始まり と 新しい振替休日の始まり と 国民の休日の始まり は 非公開とする

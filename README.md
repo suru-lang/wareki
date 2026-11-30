@@ -71,7 +71,7 @@ wareki '+%EY%-m月%-d日 %{干支}'      # a format, like date +FORMAT
 | Option | Meaning |
 |---|---|
 | `-d`, `--date`, `--日付` date | That date and time (`2026-11-28`, `2026/11/28`, `"2026-11-28 10:00"`, `@seconds`, `明治5年12月3日`, `"令和8年11月28日 10:00"`, `旧暦2033年閏11月1日`) |
-| `-a`, `--all`, `--すべて` | Also print the Western date, the sexagenary cycle of the year and of the day, the old-calendar date and rokuyō |
+| `-a`, `--all`, `--すべて` | Also print the Western date, the sexagenary cycle of the year and of the day, the old-calendar date and rokuyō (and the holiday, on a holiday) |
 | `-k`, `--kyureki`, `--旧暦` | Print the old-calendar date and rokuyō |
 | `-e`, `--era`, `--元号` name | Count the year in that era, as if it had continued (`--元号 明治`) |
 | `-g`, `--gregorian`, `--グレゴリオ` | Read and write Western dates before 1582-10-15 in the proleptic Gregorian calendar instead of the Julian |
@@ -79,13 +79,42 @@ wareki '+%EY%-m月%-d日 %{干支}'      # a format, like date +FORMAT
 | `-h`, `--help`, `--使い方` | Print the usage |
 | `-V`, `--version`, `--版` | Print the version |
 
-The format takes the codes of `date` (`%Y %m %d %H %M %S %y %e %j %F %T %a %A %u %w %s %Z %z %n %t %%`, and `%-d` for no zero padding), glibc's era codes `%EC` (era), `%Ey` (year in the era) and `%EY` (like `令和元年`), `%Em` and `%Ed` (the month, like `閏4` for a leap month, and the day of the Japanese date), `%{北朝}` (the Northern Court's year, like `正慶元年`, when it differs), and `%{元号読み}`, `%{干支}`, `%{干支読み}`, `%{日干支}` and `%{日干支読み}`, and for the old calendar `%{旧暦}` (like `閏11月1日`), `%{旧暦年}`, `%{旧暦月}` (`閏11` for a leap month), `%{旧暦日}` and `%{六曜}` (empty outside the table).
+The format takes the codes of `date` (`%Y %m %d %H %M %S %y %e %j %F %T %a %A %u %w %s %Z %z %n %t %%`, and `%-d` for no zero padding), glibc's era codes `%EC` (era), `%Ey` (year in the era) and `%EY` (like `令和元年`), `%Em` and `%Ed` (the month, like `閏4` for a leap month, and the day of the Japanese date), `%{北朝}` (the Northern Court's year, like `正慶元年`, when it differs), and `%{元号読み}`, `%{干支}`, `%{干支読み}`, `%{日干支}` and `%{日干支読み}`, and for the old calendar `%{旧暦}` (like `閏11月1日`), `%{旧暦年}`, `%{旧暦月}` (`閏11` for a leap month), `%{旧暦日}` and `%{六曜}` (empty outside the table), and `%{祝日}` (the holiday's name) and `%{営業日}` (`営業日` or `休業日`; see "Holidays and business days").
 
 A Japanese date given to `-d` is read in the calendar of its time: from Meiji 6 as Gregorian, before that as the old calendar (`閏` for a leap month). An era may be followed by `元年`, and digits may be full-width. A day before the era began (`令和元年4月30日`) is an error; `--元号` counts past an era's end instead.
 
 A day with no era (654–686, 686–701, and before 645) is written with the old-calendar year, and the first line ends with `(元号なし、旧暦)`.
 
 The exit code is 0 on success and 1 for an unknown option, a date that cannot be read, or a date outside 445 to 2200.
+
+## Holidays and business days
+
+`「wareki/祝日」` (`祝日.suru`) tells the Japanese public holidays and the business days of banks, for things like transfer and payment dates. Days are day numbers (`通日`) as in `「wareki/和暦」`.
+
+```suru
+「wareki/和暦」 を 読み込んで 使う
+「wareki/祝日」 を 読み込んで 使う
+
+例えば （（2026 と 5 と 6） を 西暦通日にして 祝日名にする） は 「振替休日」 です
+例えば （（2026 と 9 と 22） を 西暦通日にして 祝日名にする） は 「国民の休日」 です
+例えば （（2026 と 12 と 31） を 西暦通日にして 翌営業日調整する） は （2027 と 1 と 4） を 西暦通日にする です
+例えば （2026 と 12 を 月末営業日にする） は （2026 と 12 と 30） を 西暦通日にする です
+```
+
+| Name | Meaning |
+|---|---|
+| `n を 祝日名にする` / `n が 祝日である` | The holiday's name (`「元日」`, `「振替休日」`, `「国民の休日」`, …), or `「」` / whether it is a holiday |
+| `y を 祝日一覧にする` | The holidays of the year, as `祝日` records (`通日` and `名前`) |
+| `n が 銀行休業日である` / `n が 営業日である` | Saturdays, Sundays, holidays, 31 December, 2 and 3 January are bank holidays (Banking Act) / the other days |
+| `n を 翌営業日にする` / `n を 前営業日にする` | The first business day after / the last one before day n |
+| `n を 翌営業日調整する` / `前営業日調整する` / `修正翌営業日調整する` | Day n if it is a business day, else the next / previous one / the next one unless that is in the next month (following, preceding, modified following) |
+| `n を k で 営業日加算する` | k business days after day n (before it for a negative k) |
+| `a から b を 営業日数にする` | The number of business days after a up to b |
+| `y と m を 月初営業日にする` / `月末営業日にする` | The first / last business day of the month |
+
+1. **The law as it stood each year.** The holidays follow the Act on National Holidays from 20 July 1948, with each change (成人の日 on the second Monday from 2000, 海の日 from 1996, 山の日 from 2016, 天皇誕生日 moving, the Olympic dates of 2020 and 2021, …), the one-off holidays for imperial ceremonies, the substitute holiday (振替休日) from 12 April 1973 (from 2007, the first day after a Sunday holiday that is not a holiday) and the citizens' holiday (国民の休日) from 27 December 1985. The 1,329 holidays from 1970 to 2050 match the list of [holiday_jp](https://github.com/holiday-jp/holiday_jp).
+2. **The equinox days are computed.** The vernal and autumnal equinox days come from the usual formula (good from 1900 to 2150). The government announces them each February for the next year only, so the later ones are a forecast.
+3. **In the command too.** `-a` prints a `祝日:` line on a holiday, and the format takes `%{祝日}` (the name, empty if none) and `%{営業日}` (`営業日` or `休業日`): `wareki -d 2026-05-06 '+%F %{祝日} %{営業日}'` prints `2026-05-06 振替休日 休業日`.
 
 ## The era table
 
@@ -99,10 +128,10 @@ The exit code is 0 on success and 1 for an unknown option, a date that cannot be
 
 ## API documentation
 
-The API documentation of the library is made from the comments in `和暦.suru` and `元号表.suru` (the files named by `文書` in `組.suru`): the head comment of each file and the comment right above each public definition, written in English. It is published at https://wareki.readthedocs.io/en/latest/.
+The API documentation of the library is made from the comments in `和暦.suru`, `元号表.suru` and `祝日.suru` (the files named by `文書` in `組.suru`): the head comment of each file and the comment right above each public definition, written in English. It is published at https://wareki.readthedocs.io/en/latest/.
 
 ```sh
-kumu 文書                                                            # writes docs/api/和暦.md and docs/api/元号表.md
+kumu 文書                                                            # writes docs/api/和暦.md, 元号表.md and 祝日.md
 pip install -r docs/requirements.txt && sphinx-build docs docs/_build   # HTML in docs/_build
 ```
 
