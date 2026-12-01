@@ -44,14 +44,14 @@ kumu 試験                               # 試験を動かす
 
 ### C から
 
-[`libwareki/`](libwareki/README_jp.md) で、ライブラリを C・C++・Python・Go・Rust などから呼べる共有ライブラリ(`libwareki.so`・`.dylib`・`.dll` と `wareki.h`)にします。関数は2つです:
+[`libwareki/`](libwareki/README_jp.md) で、ライブラリを C・C++・Python・Go・Rust などから呼べる共有ライブラリ(`libwareki.so`・`.dylib`・`.dll` と `wareki.h`)にします。おもな関数は2つです:
 
 ```c
 char *wareki_format(int64_t seconds, int64_t offset, const char *format, const char *era);
 int64_t wareki_parse(const char *date, int64_t offset);
 ```
 
-`wareki_format(1795824000, 9 * 3600, "", "")` は 「令和8年11月28日 土曜日 9時0分0秒 JST」 です。説明は [libwareki/README_jp.md](libwareki/README_jp.md) にあります。
+`wareki_format(1795824000, 9 * 3600, "", "")` は 「令和8年11月28日 土曜日 9時0分0秒 JST」 です。祝日と銀行の営業日も調べられます(`wareki_holiday_name`・`wareki_is_business_day`・`wareki_following` など。日付は yyyymmdd)。説明は [libwareki/README_jp.md](libwareki/README_jp.md) にあります。
 
 ## 使い方
 

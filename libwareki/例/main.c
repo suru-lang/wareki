@@ -31,10 +31,20 @@ int main(void) {
     printf("%s\n", s); /* 1873-01-01 (明治6年1月1日) */
     wareki_free(s);
 
+    /* Holidays and bank business days; dates come back as yyyymmdd / 祝日と銀行の営業日。日付は yyyymmdd で返る */
+    s = wareki_holiday_name(2026, 5, 6);
+    printf("%s\n", s); /* 振替休日 */
+    wareki_free(s);
+    printf("%d %d\n", wareki_is_holiday(2026, 11, 23), wareki_is_business_day(2026, 12, 31)); /* 1 0 */
+    printf("%" PRId64 " %" PRId64 " %" PRId64 "\n", wareki_next_business_day(2026, 12, 30),
+           wareki_modified_following(2026, 10, 31), wareki_add_business_days(2026, 12, 30, 2)); /* 20270104 20261030 20270105 */
+    printf("%" PRId64 "\n", wareki_month_end_business_day(2026, 12)); /* 20261230 */
+
     /* On an error the call returns NULL (or 0) and wareki_last_error() has the reason */
     s = wareki_format(1795824000, JST, "", "知らない元号");
     if (s == NULL) printf("error: %s\n", wareki_last_error());
     t = wareki_parse("令和元年4月30日", JST);
     if (wareki_last_error() != NULL) printf("error: %s\n", wareki_last_error());
+    if (wareki_is_business_day(2026, 2, 30) == 0 && wareki_last_error() != NULL) printf("error: %s\n", wareki_last_error());
     return 0;
 }

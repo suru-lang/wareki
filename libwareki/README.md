@@ -78,6 +78,29 @@ Reads a date as the `wareki -d` option does and returns its time in seconds sinc
 - `"今"` (now) is not accepted; pass `time(NULL)` to `wareki_format` instead.
 - On an error it returns 0 and sets `wareki_last_error()`. As 0 is also a real time (1970-01-01 0:00 UTC), check `wareki_last_error()`.
 
+### Holidays and business days
+
+```c
+char *wareki_holiday_name(int64_t year, int64_t month, int64_t day);
+int wareki_is_holiday(int64_t year, int64_t month, int64_t day);
+int wareki_is_bank_holiday(int64_t year, int64_t month, int64_t day);
+int wareki_is_business_day(int64_t year, int64_t month, int64_t day);
+int64_t wareki_next_business_day(int64_t year, int64_t month, int64_t day);
+int64_t wareki_previous_business_day(int64_t year, int64_t month, int64_t day);
+int64_t wareki_following(int64_t year, int64_t month, int64_t day);
+int64_t wareki_preceding(int64_t year, int64_t month, int64_t day);
+int64_t wareki_modified_following(int64_t year, int64_t month, int64_t day);
+int64_t wareki_add_business_days(int64_t year, int64_t month, int64_t day, int64_t k);
+int64_t wareki_month_end_business_day(int64_t year, int64_t month);
+```
+
+The Japanese holidays and bank business days of 「wareki/祝日」, for a Gregorian date (the same rules as `%{祝日}` and `%{営業日}`).
+
+- `wareki_holiday_name`: the holiday's name (`"元日"`, `"振替休日"`, `"国民の休日"` …), or `""` when the day is not a holiday. Free it with `wareki_free`.
+- `wareki_is_holiday`, `wareki_is_bank_holiday` (a Saturday, a Sunday, a holiday, 31 December, 2 January or 3 January) and `wareki_is_business_day` return 1 or 0.
+- The other functions return a date as the number yyyymmdd (`20270104`): the next or previous business day, the day moved by the "following", "preceding" or "modified following" convention, the day `k` business days later (earlier when `k` is negative), and the last business day of the month.
+- A day that does not exist (`2026, 2, 30`) is an error: the call returns 0 (or `NULL`) and `wareki_last_error()` has the reason.
+
 ### Errors
 
 A call that fails returns `NULL` (or 0) and does not stop the program. `wareki_last_error()` then returns the reason, a UTF-8 string that stays valid until the next call on the same thread (it is `NULL` after a call that succeeded). The reason starts with the place in the Suru source, for example `18行目 22文字目: 元号『知らない元号』を知りません`. A call fails for:

@@ -3,10 +3,17 @@
 # The C library of wareki: libwareki.so (.dylib, .dll) and wareki.h, made by kumu 作る in this folder.
 #   char *wareki_format(int64_t seconds, int64_t offset, const char *format, const char *era);
 #   int64_t wareki_parse(const char *date, int64_t offset);
+#   char *wareki_holiday_name(int64_t year, int64_t month, int64_t day);
+#   int wareki_is_holiday(…), wareki_is_bank_holiday(…), wareki_is_business_day(int64_t year, int64_t month, int64_t day);
+#   int64_t wareki_next_business_day(…), wareki_previous_business_day(…), wareki_following(…), wareki_preceding(…), wareki_modified_following(int64_t year, int64_t month, int64_t day);
+#   int64_t wareki_add_business_days(int64_t year, int64_t month, int64_t day, int64_t k);
+#   int64_t wareki_month_end_business_day(int64_t year, int64_t month);
+# The functions for holidays and business days take a Gregorian date and give a date as the number yyyymmdd (20261130).
 # A returned string is freed with wareki_free. On an error a call returns NULL (or 0) and wareki_last_error() has the reason.
 
 「wareki/和暦」 を 読み込む
 「wareki/命令」 を 読み込む
+「wareki/祝日」 を 読み込む
 「時間」 を 読み込む
 「標準」 を 読み込んで 使う
 
@@ -43,9 +50,92 @@ s を z で 和暦解釈秒にする とは
   そうでなければ （年 と 月 と 日） を 和暦内の西暦通日にする
 （番 と 時 と 分 と 秒 の 命令内の和暦日時） を z で 指定秒にする とは 番 * 86400 + 時 * 3600 + 分 * 60 + 秒 - z
 
+# --- 祝日と営業日 ---
+
+# The day number of the Gregorian date y-m-d. A date that does not exist (2026-2-30) stops the call with the reason.
+数 を 数 で 数 に 日付通日にする は 数
+y を m で d に 日付通日にする とは
+  もし （n を 祝日内の年月日にする） = （y と m と d） ならば n
+  そうでなければ （「日付 」 + （y を 文字列化する） + 「-」 + （m を 文字列化する） + 「-」 + （d を 文字列化する） + 「 はありません」） を 中断する
+ただし n とは （y と m と d） を 和暦内の西暦通日にする
+
+# Day n as the number yyyymmdd.
+数 を 八桁日付にする は 数
+n を 八桁日付にする とは （日 の 先頭） * 10000 + （日 から 2 を 番目取得する） * 100 + （日 の 最後）
+ただし 日 とは n を 祝日内の年月日にする
+
+# The name of the holiday on y-m-d, like 「元日」, 「振替休日」 or 「国民の休日」, or 「」 when it is not a holiday.
+数 を 数 で 数 に 祝日名取得する は 文字列
+y を m で d に 祝日名取得する とは （y を m で d に 日付通日にする） を 祝日内の祝日名にする
+
+例えば （2026 を 5 で 6 に 祝日名取得する） は 「振替休日」 です
+
+# Whether y-m-d is a holiday (the 振替休日 and the 国民の休日 count).
+数 を 数 で 数 に 祝日判定する は 真偽
+y を m で d に 祝日判定する とは （y を m で d に 日付通日にする） が 祝日内の祝日である
+
+# Whether y-m-d is a bank holiday: a Saturday, a Sunday, a holiday, 31 December, 2 January or 3 January.
+数 を 数 で 数 に 銀行休業日判定する は 真偽
+y を m で d に 銀行休業日判定する とは （y を m で d に 日付通日にする） が 祝日内の銀行休業日である
+
+# Whether y-m-d is a bank business day.
+数 を 数 で 数 に 営業日判定する は 真偽
+y を m で d に 営業日判定する とは （y を m で d に 日付通日にする） が 祝日内の営業日である
+
+例えば （2026 を 12 で 31 に 営業日判定する） は 偽 です
+
+# The first business day after y-m-d, as yyyymmdd.
+数 を 数 で 数 に 翌営業日取得する は 数
+y を m で d に 翌営業日取得する とは （y を m で d に 日付通日にする） を 祝日内の翌営業日にして 八桁日付にする
+
+例えば （2026 を 12 で 30 に 翌営業日取得する） は 20270104 です
+
+# The last business day before y-m-d, as yyyymmdd.
+数 を 数 で 数 に 前営業日取得する は 数
+y を m で d に 前営業日取得する とは （y を m で d に 日付通日にする） を 祝日内の前営業日にして 八桁日付にする
+
+# y-m-d if it is a business day, or else the next one ("following"), as yyyymmdd.
+数 を 数 で 数 に 翌営業日調整取得する は 数
+y を m で d に 翌営業日調整取得する とは （y を m で d に 日付通日にする） を 祝日内の翌営業日調整して 八桁日付にする
+
+例えば （2026 を 11 で 28 に 翌営業日調整取得する） は 20261130 です
+
+# y-m-d if it is a business day, or else the one before ("preceding"), as yyyymmdd.
+数 を 数 で 数 に 前営業日調整取得する は 数
+y を m で d に 前営業日調整取得する とは （y を m で d に 日付通日にする） を 祝日内の前営業日調整して 八桁日付にする
+
+# The next business day from y-m-d, or the one before when that falls in the next month ("modified following"), as yyyymmdd.
+数 を 数 で 数 に 修正翌営業日調整取得する は 数
+y を m で d に 修正翌営業日調整取得する とは （y を m で d に 日付通日にする） を 祝日内の修正翌営業日調整して 八桁日付にする
+
+例えば （2026 を 10 で 31 に 修正翌営業日調整取得する） は 20261030 です
+
+# The business day k business days after y-m-d (before it when k is negative), as yyyymmdd.
+数 を 数 で 数 に 数 より 営業日加算取得する は 数
+y を m で d に k より 営業日加算取得する とは （y を m で d に 日付通日にする） を k で 祝日内の営業日加算して 八桁日付にする
+
+例えば （2026 を 12 で 30 に 2 より 営業日加算取得する） は 20270105 です
+
+# The last business day of month m of year y, as yyyymmdd.
+数 を 数 で 月末営業日取得する は 数
+y を m で 月末営業日取得する とは （y と m を 祝日内の月末営業日にする） を 八桁日付にする
+
+例えば （2026 を 12 で 月末営業日取得する） は 20261230 です
+
 以下は外部に出す関数です
   和暦書式化する は 「wareki_format」
   和暦解釈秒にする は 「wareki_parse」
+  祝日名取得する は 「wareki_holiday_name」
+  祝日判定する は 「wareki_is_holiday」
+  銀行休業日判定する は 「wareki_is_bank_holiday」
+  営業日判定する は 「wareki_is_business_day」
+  翌営業日取得する は 「wareki_next_business_day」
+  前営業日取得する は 「wareki_previous_business_day」
+  翌営業日調整取得する は 「wareki_following」
+  前営業日調整取得する は 「wareki_preceding」
+  修正翌営業日調整取得する は 「wareki_modified_following」
+  営業日加算取得する は 「wareki_add_business_days」
+  月末営業日取得する は 「wareki_month_end_business_day」
 以上です
 
-指定秒にする は 非公開とする
+指定秒にする と 日付通日にする と 八桁日付にする は 非公開とする

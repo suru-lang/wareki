@@ -44,14 +44,14 @@ From version 0.2.0, each [release](https://github.com/suru-lang/wareki/releases)
 
 ### From C
 
-[`libwareki/`](libwareki/README.md) makes the library into a shared library that C, C++, Python, Go, Rust and so on can call (`libwareki.so`, `.dylib`, `.dll` and `wareki.h`), with two functions:
+[`libwareki/`](libwareki/README.md) makes the library into a shared library that C, C++, Python, Go, Rust and so on can call (`libwareki.so`, `.dylib`, `.dll` and `wareki.h`). The two main functions are:
 
 ```c
 char *wareki_format(int64_t seconds, int64_t offset, const char *format, const char *era);
 int64_t wareki_parse(const char *date, int64_t offset);
 ```
 
-`wareki_format(1795824000, 9 * 3600, "", "")` is 「令和8年11月28日 土曜日 9時0分0秒 JST」. The manual is [libwareki/README.md](libwareki/README.md).
+`wareki_format(1795824000, 9 * 3600, "", "")` is 「令和8年11月28日 土曜日 9時0分0秒 JST」. Holidays and bank business days can be looked up too (`wareki_holiday_name`, `wareki_is_business_day`, `wareki_following` and others, with dates as yyyymmdd). The manual is [libwareki/README.md](libwareki/README.md).
 
 ## Usage
 

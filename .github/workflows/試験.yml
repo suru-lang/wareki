@@ -86,3 +86,8 @@ jobs:
           grep -qx '1873-01-01 (明治6年1月1日)' 出力/例.txt
           grep -q '^error: .*元号『知らない元号』を知りません' 出力/例.txt
           grep -q '^error: .*令和が始まる前です' 出力/例.txt
+          grep -qx '振替休日' 出力/例.txt
+          grep -qx '1 0' 出力/例.txt
+          grep -qx '20270104 20261030 20270105' 出力/例.txt
+          grep -qx '20261230' 出力/例.txt
+          grep -q '^error: .*日付 2026-2-30 はありません' 出力/例.txt
