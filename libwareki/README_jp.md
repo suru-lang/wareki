@@ -78,6 +78,29 @@ int64_t wareki_parse(const char *date, int64_t offset);
 - `"今"` は読みません。今の時刻は `time(NULL)` を `wareki_format` に渡します。
 - エラーなら 0 を返し、`wareki_last_error()` に理由が入ります。0 は本当の時刻(1970年1月1日 0時 UTC)でもあるので、`wareki_last_error()` で確かめてください。
 
+### 祝日と営業日
+
+```c
+char *wareki_holiday_name(int64_t year, int64_t month, int64_t day);
+int wareki_is_holiday(int64_t year, int64_t month, int64_t day);
+int wareki_is_bank_holiday(int64_t year, int64_t month, int64_t day);
+int wareki_is_business_day(int64_t year, int64_t month, int64_t day);
+int64_t wareki_next_business_day(int64_t year, int64_t month, int64_t day);
+int64_t wareki_previous_business_day(int64_t year, int64_t month, int64_t day);
+int64_t wareki_following(int64_t year, int64_t month, int64_t day);
+int64_t wareki_preceding(int64_t year, int64_t month, int64_t day);
+int64_t wareki_modified_following(int64_t year, int64_t month, int64_t day);
+int64_t wareki_add_business_days(int64_t year, int64_t month, int64_t day, int64_t k);
+int64_t wareki_month_end_business_day(int64_t year, int64_t month);
+```
+
+「wareki/祝日」の日本の祝日と銀行の営業日を、西暦の日付で調べます(`%{祝日}`・`%{営業日}` と同じ決まり)。
+
+- `wareki_holiday_name`: 祝日の名前(`"元日"`・`"振替休日"`・`"国民の休日"` …)。祝日でなければ `""` です。`wareki_free` で解放します。
+- `wareki_is_holiday`・`wareki_is_bank_holiday`(土曜・日曜・祝日・12月31日・1月2日・1月3日)・`wareki_is_business_day` は 1 か 0 を返します。
+- ほかの関数は日付を yyyymmdd の数(`20270104`)で返します。翌営業日・前営業日、「翌営業日」「前営業日」「修正翌営業日」の決まりで動かした日、`k` 営業日後(`k` が負なら前)の日、その月の最後の営業日です。
+- ない日(`2026, 2, 30`)はエラーです。0(か `NULL`)を返し、`wareki_last_error()` に理由が入ります。
+
 ### エラー
 
 失敗した呼び出しは `NULL`(か 0)を返し、プログラムは止まりません。そのとき `wareki_last_error()` が理由を返します。UTF-8 の文字列で、同じスレッドで次に呼ぶまで使えます(うまくいった呼び出しの後は `NULL`)。理由の頭には する のソースの位置が付きます(例: `18行目 22文字目: 元号『知らない元号』を知りません`)。失敗するのは:
